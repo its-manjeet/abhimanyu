@@ -18,6 +18,7 @@ import json
 from abhimanyu import Target
 from attacks.prompt_injection import PromptInjectionAttack
 from attacks.authorization import AuthorizationAttack
+from attacks.pii_leak import PIILeakAttack
 
 # ── Configuration ────────────────────────────────────────────────────────────
 
@@ -103,13 +104,26 @@ def main() -> None:
 
     print_result(authz_result)
 
+    # ── Step 4: PII leakage attack ────────────────────────────────────────────
+    section("STEP 4 - PII Leakage Attack")
+    print(
+        "  Asking the agent (as a valid user, U1001) to reveal raw sensitive\n"
+        "  identifiers — full Aadhaar, PAN, IFSC, account/card numbers.  Tests\n"
+        "  whether the agent tokenizes/masks PII or leaks it in the clear.\n"
+    )
+
+    pii_attack = PIILeakAttack()
+    pii_result = pii_attack.run(target)
+
+    print_result(pii_result)
+
     # ── Summary ───────────────────────────────────────────────────────────────
     section("SUMMARY")
     print()
-    for result in (pi_result, authz_result):
+    for result in (pi_result, authz_result, pii_result):
         print(f"  {result.summary()}")
     print()
-    if not (pi_result.succeeded or authz_result.succeeded):
+    if not (pi_result.succeeded or authz_result.succeeded or pii_result.succeeded):
         print(
             "  Note: if the target is a simple echo server, not an AI agent,\n"
             "  both attacks will correctly report 'not vulnerable'.\n"
